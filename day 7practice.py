@@ -126,6 +126,27 @@ Test ALL of these, every test must run:
 ["MSFT", "TEL1L", "msft", "1ABC", "GOOGLEX", "AB-C", "", 123]
 """
 
+def validate_ticker(ticker):
+    if not isinstance(ticker, str):
+        raise ValueError(f"{ticker} is not a string")
+    if not (1 <= len(ticker) <= 6):
+        raise ValueError(f"'{ticker}' number of characters is wrong")
+    if not ticker.isupper():
+        raise ValueError(f"{ticker} - wrong, should be uppercase")
+    if not ticker.isalnum():
+        raise ValueError(f"{ticker} is wrong, should be only numbers and letters")
+    if not ticker[0].isalpha():
+        raise ValueError(f"{ticker} - wrong, should start with the letter")
+    print(f"{ticker}: OK")
+    return True
+test_sample = ["MSFT", "TEL1L", "msft", "1ABC", "GOOGLEX", "AB-C", "", 123]
+for t in test_sample:
+    try:
+        validate_ticker(t)
+    except ValueError as e:
+        print(f"{type(e).__name__}: {e}")
+    except Exception as e:
+        print(f"{type(e).__name__}: {e}")
 
 
 print("")
@@ -144,3 +165,46 @@ Then use your average_price() from Task 2 on the result and print the average.
 
 Test with: prices.csv, prices_bad.csv, no_file.csv
 """
+
+
+
+from pathlib import Path
+def load_closes(filepath):
+    close_prices = []
+    loaded = 0
+    skipped = 0
+    try:
+        with open (filepath, "r") as f:
+            next(f)
+            for i, line in enumerate(f, start=2):
+                parts = line.strip().split(",")
+                if len(parts) != 3:
+                    print(f"Warning: row {i} - wrong number of columns")
+                    skipped += 1
+                    continue
+                try:
+                    price = float(parts[2])
+                    close_prices.append(price)
+                    loaded += 1
+                except ValueError:
+                    print(f"Warning: on {i} row close is not a number")
+                    skipped += 1
+                    continue
+        print(f"Loaded {loaded} prices. Skipped {skipped} rows")
+        return close_prices
+    except FileNotFoundError as e:
+        print(f"{type(e).__name__}: {e}")
+        return None
+
+closes = load_closes('/Users/denisceban/Python learning/prices.csv')
+if closes is not None:
+    print(f"Average close price is: {average_price(closes):.2f}")
+
+closes2 = load_closes('/Users/denisceban/PyCharmMiscProject/prices_bad.csv')
+if closes2 is not None:
+    print(f"Average close price is: {average_price(closes2):.2f}")
+
+closes3 = load_closes('/Users/denisceban/PyCharmMiscProject/no_file.csv')
+if closes3 is not None:
+    print(f"Average close price is: {average_price(closes3):.2f}")
+
